@@ -218,7 +218,7 @@ export function PipelineClient({
         <div className="hidden items-center gap-3 board:tall:flex">
           <Button
             size="sm"
-            className="rounded-full bg-[#4f46e5] hover:bg-[#4338ca] text-white shadow-md shadow-indigo-500/20 px-6 h-10 font-bold tracking-wide"
+            className="rounded-full bg-[#4f46e5] hover:bg-[#4338ca] text-white shadow-md shadow-indigo-500/20 px-6 h-9 font-bold tracking-wide"
             onClick={() => setNewDealOpen(true)}
             disabled={!canCreate}
           >
@@ -228,7 +228,7 @@ export function PipelineClient({
           <Button
             size="icon"
             variant="ghost"
-            className="rounded-full h-10 w-10 text-slate-500 hover:text-slate-900 border border-slate-200 shadow-sm bg-white dark:bg-card dark:border-border dark:text-muted-foreground dark:hover:text-foreground"
+            className="rounded-full h-9 w-9 text-slate-500 hover:text-slate-900 border border-slate-200 shadow-sm bg-white dark:bg-card dark:border-border dark:text-muted-foreground dark:hover:text-foreground"
             onClick={() => window.print()}
             title="Imprimir reporte"
           >

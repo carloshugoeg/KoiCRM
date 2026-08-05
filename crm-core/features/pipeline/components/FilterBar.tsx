@@ -73,17 +73,17 @@ export function FilterBar({
   const subOptions = selectedCategory?.subcategories ?? []
 
   const hasFilters = Object.values(currentFilters).some(Boolean)
-  const triggerClasses = "h-11 board:tall:h-9 text-xs bg-slate-50 border-slate-200 rounded-full font-medium text-slate-600 shadow-sm focus:ring-0 focus:ring-offset-0"
+  const triggerClasses = "w-auto h-11 board:tall:h-9 text-xs bg-slate-50 border-slate-200 rounded-full font-medium text-slate-600 shadow-sm focus:ring-0 focus:ring-offset-0"
 
   return (
     <div className="flex flex-wrap items-center gap-3">
       {showOwnerFilter && (
         <Select value={currentFilters.owner ?? ALL} onValueChange={(v) => update("owner", v)}>
-          <SelectTrigger className={`w-40 ${triggerClasses}${isPending ? " opacity-50" : ""}`} disabled={isPending}>
+          <SelectTrigger className={`${triggerClasses}${isPending ? " opacity-50" : ""}`} disabled={isPending}>
             <div className="flex items-center gap-1.5"><User className="w-3.5 h-3.5 opacity-60" /><SelectValue placeholder="Asesor" /></div>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>Todos los asesores</SelectItem>
+            <SelectItem value={ALL}>Asesores</SelectItem>
             {members.map((m) => (
               <SelectItem key={m.id} value={m.id}>
                 {m.name ?? m.email}
@@ -94,11 +94,11 @@ export function FilterBar({
       )}
 
       <Select value={currentFilters.channel ?? ALL} onValueChange={(v) => update("channel", v)}>
-        <SelectTrigger className={`w-40 ${triggerClasses}${isPending ? " opacity-50" : ""}`} disabled={isPending}>
+        <SelectTrigger className={`${triggerClasses}${isPending ? " opacity-50" : ""}`} disabled={isPending}>
           <div className="flex items-center gap-1.5"><Phone className="w-3.5 h-3.5 opacity-60" /><SelectValue placeholder="Origen" /></div>
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={ALL}>Todos los orígenes</SelectItem>
+          <SelectItem value={ALL}>Orígenes</SelectItem>
           {channels.map((c) => (
             <SelectItem key={c.key} value={c.key}>
               {c.label}
@@ -108,11 +108,11 @@ export function FilterBar({
       </Select>
 
       <Select value={currentFilters.equipmentCategory ?? ALL} onValueChange={updateCategory}>
-        <SelectTrigger className={`w-40 ${triggerClasses}${isPending ? " opacity-50" : ""}`} disabled={isPending}>
+        <SelectTrigger className={`${triggerClasses}${isPending ? " opacity-50" : ""}`} disabled={isPending}>
           <div className="flex items-center gap-1.5"><Package className="w-3.5 h-3.5 opacity-60" /><SelectValue placeholder="Categoría" /></div>
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={ALL}>Todas las categorías</SelectItem>
+          <SelectItem value={ALL}>Categorías</SelectItem>
           {equipmentHierarchy.map((h) => (
             <SelectItem key={h.category.key} value={h.category.key}>
               {h.category.label}
@@ -127,13 +127,13 @@ export function FilterBar({
         disabled={isPending || !selectedCategory || subOptions.length === 0}
       >
         <SelectTrigger
-          className={`w-40 ${triggerClasses}${isPending || !selectedCategory ? " opacity-50" : ""}`}
+          className={`${triggerClasses}${isPending || !selectedCategory ? " opacity-50" : ""}`}
           disabled={isPending || !selectedCategory || subOptions.length === 0}
         >
           <div className="flex items-center gap-1.5"><Layers className="w-3.5 h-3.5 opacity-60" /><SelectValue placeholder="Subcategoría" /></div>
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={ALL}>Todas las subcategorías</SelectItem>
+          <SelectItem value={ALL}>Subcategorías</SelectItem>
           {subOptions.map((s) => (
             <SelectItem key={s.key} value={s.key}>
               {s.label}
@@ -143,7 +143,7 @@ export function FilterBar({
       </Select>
 
       <Select value={currentFilters.alerts ?? ALL} onValueChange={(v) => update("alerts", v)}>
-        <SelectTrigger className={`w-40 ${triggerClasses}${isPending ? " opacity-50" : ""}`} disabled={isPending}>
+        <SelectTrigger className={`${triggerClasses}${isPending ? " opacity-50" : ""}`} disabled={isPending}>
           <div className="flex items-center gap-1.5"><Bell className="w-3.5 h-3.5 opacity-60" /><SelectValue placeholder="Alertas" /></div>
         </SelectTrigger>
         <SelectContent>
