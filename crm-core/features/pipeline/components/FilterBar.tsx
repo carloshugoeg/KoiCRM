@@ -34,15 +34,22 @@ export function FilterBar({
   const pathname = usePathname()
   const [isPending, startTransition] = useTransition()
 
-  function update(key: string, value: string | undefined) {
+  function pushFilters(patch: Partial<Record<keyof PipelineFiltersParams, string | undefined>>) {
     const params = new URLSearchParams()
-    const merged = { ...currentFilters, [key]: value === ALL ? undefined : value }
-    for (const [k, v] of Object.entries(merged)) {
+    const merged = { ...currentFilters, ...patch }
+    const from = merged.from
+    const to = merged.to && from && merged.to > from ? merged.to : undefined
+    const normalized = { ...merged, from, to }
+    for (const [k, v] of Object.entries(normalized)) {
       if (v) params.set(k, v)
     }
     startTransition(() => {
       router.replace(`${pathname}?${params.toString()}`)
     })
+  }
+
+  function update(key: keyof PipelineFiltersParams, value: string | undefined) {
+    pushFilters({ [key]: value === ALL ? undefined : value })
   }
 
   function clearAll() {
@@ -53,18 +60,27 @@ export function FilterBar({
 
   // Changing the categoría resets the subcategoría so the pair stays consistent.
   function updateCategory(value: string | undefined) {
-    const params = new URLSearchParams()
-    const merged = {
-      ...currentFilters,
+    pushFilters({
       equipmentCategory: value === ALL ? undefined : value,
       equipmentSubcategory: undefined,
-    }
-    for (const [k, v] of Object.entries(merged)) {
-      if (v) params.set(k, v)
-    }
-    startTransition(() => {
-      router.replace(`${pathname}?${params.toString()}`)
     })
+  }
+
+  function setFrom(value: string) {
+    if (!value) {
+      pushFilters({ from: undefined, to: undefined })
+      return
+    }
+    const to = currentFilters.to && currentFilters.to > value ? currentFilters.to : undefined
+    pushFilters({ from: value, to })
+  }
+
+  function setTo(value: string) {
+    if (!value || !currentFilters.from || value <= currentFilters.from) {
+      pushFilters({ to: undefined })
+      return
+    }
+    pushFilters({ to: value })
   }
 
   const selectedCategory = equipmentHierarchy.find(
@@ -73,7 +89,10 @@ export function FilterBar({
   const subOptions = selectedCategory?.subcategories ?? []
 
   const hasFilters = Object.values(currentFilters).some(Boolean)
+  const from = currentFilters.from ?? ""
+  const to = currentFilters.to && from && currentFilters.to > from ? currentFilters.to : ""
   const triggerClasses = "w-auto h-11 board:tall:h-9 text-xs bg-slate-50 border-slate-200 rounded-full font-medium text-slate-600 shadow-sm focus:ring-0 focus:ring-offset-0"
+  const dateClasses = `h-11 board:tall:h-9 w-auto bg-slate-50 border-slate-200 rounded-full text-slate-600 shadow-sm${isPending ? " opacity-50" : ""}`
 
   return (
     <div className="flex flex-wrap items-center gap-3">
@@ -156,22 +175,31 @@ export function FilterBar({
 
       <div className="flex items-center gap-1.5">
         <DatePicker
-          value={currentFilters.from ?? ""}
-          onChange={(v) => update("from", v || undefined)}
+          value={from}
+          onChange={setFrom}
           disabled={isPending}
-          placeholder="Desde"
-          aria-label="Fecha desde"
-          className={`h-11 board:tall:h-9 min-w-0 w-32 bg-slate-50 border-slate-200 rounded-full text-slate-600 shadow-sm${isPending ? " opacity-50" : ""}`}
+          clearable
+          clearLabel="Quitar fecha"
+          placeholder="Seleccionar fecha"
+          aria-label="Fecha"
+          className={`${dateClasses} min-w-[9.75rem]`}
         />
-        <span className="text-xs text-slate-400" aria-hidden="true">→</span>
-        <DatePicker
-          value={currentFilters.to ?? ""}
-          onChange={(v) => update("to", v || undefined)}
-          disabled={isPending}
-          placeholder="Hasta"
-          aria-label="Fecha hasta"
-          className={`h-11 board:tall:h-9 min-w-0 w-32 bg-slate-50 border-slate-200 rounded-full text-slate-600 shadow-sm${isPending ? " opacity-50" : ""}`}
-        />
+        {from && (
+          <>
+            <span className="text-xs text-slate-400" aria-hidden="true">→</span>
+            <DatePicker
+              value={to}
+              onChange={setTo}
+              disabled={isPending}
+              clearable
+              clearLabel="Quitar fecha final"
+              afterDate={from}
+              placeholder="Hasta"
+              aria-label="Fecha hasta"
+              className={`${dateClasses} min-w-[8.5rem]`}
+            />
+          </>
+        )}
       </div>
 
       {hasFilters && (

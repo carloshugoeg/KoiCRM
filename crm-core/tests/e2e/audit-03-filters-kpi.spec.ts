@@ -119,15 +119,19 @@ test.describe("AUDIT-03: Filters and KPI Math", () => {
   // FK-08: Date range filter (from → to)
   // ─────────────────────────────────────────────
   test("FK-08: filtro de rango de fechas actualiza URL con from y to", async ({ page }) => {
-    const fromInput = page.locator('input[aria-label="Fecha desde"]')
-    const toInput = page.locator('input[aria-label="Fecha hasta"]')
-    await fromInput.fill("2025-01-01")
-    await toInput.fill("2026-12-31")
-    // Give time for navigation
-    await page.waitForTimeout(1_000)
-    const url = page.url()
-    expect(url).toMatch(/from=2025-01-01/)
-    expect(url).toMatch(/to=2026-12-31/)
+    await page.getByRole("button", { name: /^fecha$/i }).click()
+    const startDay = page.locator(".rdp button:not([disabled])").first()
+    await startDay.click()
+    await expect(page).toHaveURL(/from=\d{4}-\d{2}-\d{2}/, { timeout: 5_000 })
+    const from = new URL(page.url()).searchParams.get("from")
+    expect(from).toBeTruthy()
+
+    await page.getByRole("button", { name: /fecha hasta/i }).click()
+    const laterDay = page.locator(".rdp button:not([disabled])").last()
+    await laterDay.click()
+    await expect(page).toHaveURL(/to=\d{4}-\d{2}-\d{2}/, { timeout: 5_000 })
+    const to = new URL(page.url()).searchParams.get("to")
+    expect(to && from && to > from).toBe(true)
   })
 
   // ─────────────────────────────────────────────
@@ -138,9 +142,8 @@ test.describe("AUDIT-03: Filters and KPI Math", () => {
     await expect(page.getByRole("button", { name: /limpiar filtros/i })).not.toBeVisible()
 
     // Apply a filter
-    const fromInput = page.locator('input[aria-label="Fecha desde"]')
-    await fromInput.fill("2025-01-01")
-    await page.waitForTimeout(800)
+    await page.getByRole("button", { name: /^fecha$/i }).click()
+    await page.locator(".rdp button:not([disabled])").first().click()
     // Now button should appear
     await expect(page.getByRole("button", { name: /limpiar filtros/i })).toBeVisible({ timeout: 3_000 })
   })

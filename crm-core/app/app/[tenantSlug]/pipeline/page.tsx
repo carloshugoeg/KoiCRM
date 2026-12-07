@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth/auth"
 import { resolveTenant } from "@/lib/tenant/resolve"
 import { loadPipelineKanbanData } from "@/features/pipeline/queries"
 import { pipelineFiltersSchema } from "@/features/pipeline/schemas"
+import { pipelineDayRange } from "@/lib/intl/calendar-range"
 import { pipelineScopeFor } from "@/lib/permissions/resolve"
 import { canEditDeal, canArchiveDeal, canDeleteDeal, canCreateDeal } from "@/lib/auth/rbac"
 import { PipelineClient } from "@/features/pipeline/components/PipelineClient"
@@ -38,7 +39,17 @@ export default async function PipelinePage({ params, searchParams }: Props) {
     from: searchParams.from as string | undefined,
     to: searchParams.to as string | undefined,
   }
-  const filters = pipelineFiltersSchema.parse(rawParams)
+  const parsed = pipelineFiltersSchema.parse(rawParams)
+  const range = pipelineDayRange(parsed.from, parsed.to)
+  const filters = { ...parsed, from: range.from, to: range.to }
+  if (parsed.from !== filters.from || parsed.to !== filters.to) {
+    const params = new URLSearchParams()
+    for (const [key, value] of Object.entries(filters)) {
+      if (value) params.set(key, value)
+    }
+    const qs = params.toString()
+    redirect(`/app/${tenantSlug}/pipeline${qs ? `?${qs}` : ""}`)
+  }
   const cookieStore = cookies()
   const includeArchived = readShowArchivedFromCookieHeader(cookieStore.toString())
 
@@ -56,8 +67,8 @@ export default async function PipelinePage({ params, searchParams }: Props) {
         equipmentCategoryKey: filters.equipmentCategory,
         equipmentSubcategoryKey: filters.equipmentSubcategory,
         alerts: filters.alerts,
-        from: filters.from ? new Date(filters.from) : undefined,
-        to: filters.to ? new Date(filters.to) : undefined,
+        fromDay: filters.from,
+        toDay: filters.to,
         includeArchived,
       },
       scope,

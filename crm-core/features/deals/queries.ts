@@ -9,6 +9,10 @@ export interface PipelineFilters {
   alerts?: "missingQuote" | "missingPayment" | "overdueFollowUp"
   from?: Date
   to?: Date
+  /** Calendar day yyyy-MM-dd. Resolved to tenant-local instants before the query. */
+  fromDay?: string
+  /** Later calendar day yyyy-MM-dd. Omitted means the filter is only `fromDay`. */
+  toDay?: string
   /** When true, includes deals marked isArchived on the kanban (demo: sf-showArchived). */
   includeArchived?: boolean
   /**

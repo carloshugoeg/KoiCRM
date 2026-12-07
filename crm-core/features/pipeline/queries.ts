@@ -1,4 +1,5 @@
 import { withTenant, type PrismaTx } from "@/lib/db/rls"
+import { boundsFromPipelineDays } from "@/lib/intl/calendar-range"
 import { getCatalogItemsInTx, getEquipmentHierarchyInTx } from "@/features/catalogs/queries"
 import {
   fetchPipelineDealsInTx,
@@ -52,8 +53,15 @@ export async function loadPipelineKanbanData(
         getCatalogItemsInTx(tx, tenantId, "archiveReason", true),
       ])
 
-    const rawDeals = pipeline ? await fetchPipelineDealsInTx(tx, tenantId, effectiveFilters) : []
-    const deals = mapPipelineDeals(rawDeals, effectiveFilters)
+    const timezone = settings?.timezone ?? "America/Guatemala"
+    const dayBounds = boundsFromPipelineDays(effectiveFilters.fromDay, effectiveFilters.toDay, timezone)
+    const rangedFilters: PipelineFilters =
+      effectiveFilters.fromDay || effectiveFilters.toDay
+        ? { ...effectiveFilters, from: dayBounds.from, to: dayBounds.to }
+        : effectiveFilters
+
+    const rawDeals = pipeline ? await fetchPipelineDealsInTx(tx, tenantId, rangedFilters) : []
+    const deals = mapPipelineDeals(rawDeals, rangedFilters)
 
     return { pipeline, members, settings, channels, equipmentHierarchy, statuses, archiveReasons, deals }
     },
